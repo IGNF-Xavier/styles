@@ -850,7 +850,11 @@ def describe_proxy(proxy: Optional[str]) -> str:
     """Masque le mot de passe avant tout affichage."""
     if not proxy:
         return "accès direct (aucun proxy)"
-    return re.sub(r"://([^:/@]+):([^@]*)@", r"://\1:***@", proxy)
+    parts = urllib.parse.urlsplit(proxy if "://" in proxy else f"//{proxy}")
+    identifiants, arobase, serveur = parts.netloc.rpartition("@")
+    masque = "***@" if arobase else ""
+    prefixe = f"{parts.scheme}://" if "://" in proxy else ""
+    return f"{prefixe}{masque}{serveur}"
 
 
 def http_get(url: str, timeout: int = 60, binary: bool = False,
